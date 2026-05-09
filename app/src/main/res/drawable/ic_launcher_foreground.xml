@@ -1,0 +1,44 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:pathData="M31,31L77,31L77,77L31,77Z"
+        android:fillColor="#00000000" />
+    <group android:translateX="18" android:translateY="18">
+        <!-- Shield Background -->
+        <path
+            android:pathData="M36,7.4C25,12 14,12 14,12V32C14,48 36,62 36,62C36,62 58,48 58,32V12C58,12 47,12 36,7.4Z"
+            android:fillColor="#00E5FF" />
+        <!-- Radar Scan Effect -->
+        <path
+            android:pathData="M36,20A15,15 0 1,0 51,35A15,15 0 0,0 36,20ZM36,46A11,11 0 1,1 47,35A11,11 0 0,1 36,46Z"
+            android:fillAlpha="0.5"
+            android:fillColor="#0A192F" />
+        <path
+            android:pathData="M36,28A7,7 0 1,0 43,35A7,7 0 0,0 36,28Z"
+            android:fillColor="#D500F9" />
+        <path
+            android:pathData="M36,12L36,16"
+            android:strokeColor="#0A192F"
+            android:strokeWidth="2"
+            android:strokeLineCap="round" />
+        <path
+            android:pathData="M36,54L36,58"
+            android:strokeColor="#0A192F"
+            android:strokeWidth="2"
+            android:strokeLineCap="round" />
+        <path
+            android:pathData="M14,35L18,35"
+            android:strokeColor="#0A192F"
+            android:strokeWidth="2"
+            android:strokeLineCap="round" />
+        <path
+            android:pathData="M54,35L58,35"
+            android:strokeColor="#0A192F"
+            android:strokeWidth="2"
+            android:strokeLineCap="round" />
+    </group>
+</vector>
