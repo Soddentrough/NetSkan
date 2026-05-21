@@ -3,7 +3,8 @@ package com.example.netskan
 data class ServiceInfo(
     val port: Int,
     val name: String,
-    val banner: String? = null
+    val banner: String? = null,
+    val version: String? = null
 )
 
 data class Host(
@@ -11,6 +12,7 @@ data class Host(
     val hostname: String? = null,
     val mac: String? = null,
     val vendor: String? = null,
+    val os: String? = null,
     val isReachable: Boolean = false,
     val openPorts: List<Int> = emptyList(),
     val services: List<String> = emptyList(),

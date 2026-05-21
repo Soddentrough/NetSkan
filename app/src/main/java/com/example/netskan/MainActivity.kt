@@ -20,14 +20,12 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -89,7 +87,6 @@ fun RadarSweep(modifier: Modifier = Modifier) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(viewModel: ScannerViewModel = viewModel()) {
-    val context = LocalContext.current
     val hosts by viewModel.hosts.collectAsState()
     val isScanning by viewModel.isScanning.collectAsState()
     val scanProgress by viewModel.scanProgress.collectAsState()
@@ -98,7 +95,7 @@ fun MainScreen(viewModel: ScannerViewModel = viewModel()) {
     val selectedHost = hosts.find { it.ip == selectedHostIp }
 
     LaunchedEffect(Unit) {
-        viewModel.startScan(context)
+        viewModel.startScan()
     }
 
     // Handle back press if a host is selected
@@ -127,7 +124,7 @@ fun MainScreen(viewModel: ScannerViewModel = viewModel()) {
                                 )
                                 Spacer(modifier = Modifier.width(12.dp))
                                 Text(
-                                    "NETSKAN", 
+                                    "NETSKÄN",
                                     fontWeight = FontWeight.Black, 
                                     letterSpacing = 2.sp,
                                     style = MaterialTheme.typography.titleLarge
@@ -136,7 +133,7 @@ fun MainScreen(viewModel: ScannerViewModel = viewModel()) {
                         },
                         actions = {
                             if (!isScanning) {
-                                IconButton(onClick = { viewModel.startScan(context) }) {
+                                IconButton(onClick = { viewModel.startScan() }) {
                                     Icon(Icons.Default.Refresh, contentDescription = "Scan")
                                 }
                             }
@@ -197,7 +194,7 @@ fun MainScreen(viewModel: ScannerViewModel = viewModel()) {
                         Icon(Icons.Default.WifiOff, contentDescription = null, modifier = Modifier.size(64.dp), tint = MaterialTheme.colorScheme.outline)
                         Spacer(modifier = Modifier.height(16.dp))
                         Text("No hosts found.", style = MaterialTheme.typography.bodyLarge)
-                        TextButton(onClick = { viewModel.startScan(context) }) {
+                        TextButton(onClick = { viewModel.startScan() }) {
                             Text("Start Discovery")
                         }
                     }
@@ -316,6 +313,8 @@ fun HostDetailScreen(host: Host, onBack: () -> Unit, onDetailedScan: () -> Unit)
                     ) {
                         val icon = when {
                             host.ip.endsWith(".1") -> Icons.Default.Router
+                            host.os?.contains("Windows", true) == true -> Icons.Default.Computer
+                            host.os?.contains("Linux", true) == true || host.os?.contains("Android", true) == true -> Icons.Default.Terminal
                             host.hostname?.contains("fedora", true) == true -> Icons.Default.Terminal
                             host.vendor?.contains("Apple", true) == true -> Icons.Default.LaptopMac
                             else -> Icons.Default.Devices
@@ -372,6 +371,7 @@ fun HostDetailScreen(host: Host, onBack: () -> Unit, onDetailedScan: () -> Unit)
                             DetailRow(label = "IP Address", value = host.ip)
                             host.hostname?.let { DetailRow(label = "Hostname", value = it) }
                             host.mac?.let { DetailRow(label = "MAC Address", value = it) }
+                            host.os?.let { DetailRow(label = "Operating System", value = it) }
                             DetailRow(label = "Status", value = if (host.isReachable) "Connected" else "Offline")
                         }
                     }
@@ -474,6 +474,8 @@ fun HostItem(host: Host, onClick: () -> Unit) {
         ) {
             val icon = when {
                 host.ip.endsWith(".1") -> Icons.Default.Router
+                host.os?.contains("Windows", true) == true -> Icons.Default.Computer
+                host.os?.contains("Linux", true) == true || host.os?.contains("Android", true) == true -> Icons.Default.Terminal
                 host.hostname?.contains("fedora", true) == true -> Icons.Default.Terminal
                 host.vendor?.contains("Apple", true) == true -> Icons.Default.LaptopMac
                 else -> Icons.Default.Devices
@@ -518,6 +520,14 @@ fun HostItem(host: Host, onClick: () -> Unit) {
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Medium,
                         color = MaterialTheme.colorScheme.primary
+                    )
+                }
+                if (host.os != null) {
+                    Text(
+                        text = host.os,
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.secondary
                     )
                 }
             }
@@ -581,6 +591,22 @@ fun ServiceCard(service: ServiceInfo) {
                     color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.weight(1f)
                 )
+                if (service.version != null) {
+                    Surface(
+                        color = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.15f),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.tertiary.copy(alpha = 0.5f)),
+                        shape = MaterialTheme.shapes.extraSmall,
+                        modifier = Modifier.padding(start = 8.dp)
+                    ) {
+                        Text(
+                            text = service.version,
+                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.tertiary,
+                            maxLines = 1
+                        )
+                    }
+                }
                 if (service.banner != null && service.banner != "Port Open") {
                     Surface(
                         color = MaterialTheme.colorScheme.secondary.copy(alpha = 0.15f),
