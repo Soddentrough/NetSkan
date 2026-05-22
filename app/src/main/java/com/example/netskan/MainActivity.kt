@@ -369,6 +369,11 @@ fun HostDetailScreen(host: Host, onBack: () -> Unit, onDetailedScan: () -> Unit)
                         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                             Text("NETWORK IDENTITY", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.secondary, fontWeight = FontWeight.Bold)
                             DetailRow(label = "IP Address", value = host.ip)
+                            if (host.allIps.size > 1) {
+                                host.allIps.filter { it != host.ip }.forEach { secondaryIp ->
+                                    DetailRow(label = "Other IP", value = secondaryIp)
+                                }
+                            }
                             host.hostname?.let { DetailRow(label = "Hostname", value = it) }
                             host.mac?.let { DetailRow(label = "MAC Address", value = it) }
                             host.os?.let { DetailRow(label = "Operating System", value = it) }

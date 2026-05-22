@@ -24,15 +24,17 @@ class ScannerViewModel(application: Application) : AndroidViewModel(application)
     private val _scanProgress = MutableStateFlow(0f)
     val scanProgress: StateFlow<Float> = _scanProgress.asStateFlow()
 
+    private var scanJob: Job? = null
+
     fun startScan() {
         if (_isScanning.value) return
         
-        viewModelScope.launch {
+        scanJob?.cancel()
+        scanJob = viewModelScope.launch {
             _isScanning.value = true
-            _hosts.value = emptyList()
             _scanProgress.value = 0f
 
-            // Start background discovery (mDNS/SSDP)
+            // Background discovery
             launch { 
                 repository.discoverMDNS().collect { updateHost(it) }
             }
@@ -49,13 +51,13 @@ class ScannerViewModel(application: Application) : AndroidViewModel(application)
                 }
             }
 
-            // Listen for newly discovered hosts from the repository
+            // Repository updates
             launch {
                 repository.discoveredHost.collect { updateHost(it) }
             }
 
-            // Wait a bit for background tasks to finish or just time them out
-            delay(5000)
+            // Keep scanning status active for a reasonable discovery window
+            delay(10000)
             _isScanning.value = false
         }
     }
@@ -63,20 +65,36 @@ class ScannerViewModel(application: Application) : AndroidViewModel(application)
     private fun updateHost(newHost: Host) {
         synchronized(this) {
             val currentList = _hosts.value.toMutableList()
-            val index = currentList.indexOfFirst { it.ip == newHost.ip }
+            
+            // Merging logic: 
+            // 1. Try to find by MAC (most reliable for multi-homed)
+            // 2. Fallback to IP
+            val index = if (newHost.mac != null && newHost.mac != "00:00:00:00:00:00") {
+                currentList.indexOfFirst { it.mac == newHost.mac }
+            } else {
+                currentList.indexOfFirst { it.ip == newHost.ip }
+            }
             
             if (index != -1) {
                 val existing = currentList[index]
+                val mergedIps = (existing.allIps + existing.ip + newHost.ip + newHost.allIps)
+                    .filter { it.isNotEmpty() }
+                    .distinct()
+                    .sorted()
+                
                 currentList[index] = existing.copy(
+                    ip = if (newHost.isReachable) newHost.ip else existing.ip,
+                    allIps = mergedIps,
                     hostname = newHost.hostname ?: existing.hostname,
                     mac = newHost.mac ?: existing.mac,
                     vendor = newHost.vendor ?: existing.vendor,
                     os = newHost.os ?: existing.os,
                     services = (existing.services + newHost.services).distinct(),
-                    openPorts = (existing.openPorts + newHost.openPorts).distinct().sorted()
+                    openPorts = (existing.openPorts + newHost.openPorts).distinct().sorted(),
+                    isReachable = existing.isReachable || newHost.isReachable
                 )
             } else {
-                currentList.add(newHost)
+                currentList.add(newHost.copy(allIps = listOf(newHost.ip)))
             }
             
             _hosts.value = currentList.sortedBy { 

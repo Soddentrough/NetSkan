@@ -9,6 +9,7 @@ data class ServiceInfo(
 
 data class Host(
     val ip: String,
+    val allIps: List<String> = emptyList(),
     val hostname: String? = null,
     val mac: String? = null,
     val vendor: String? = null,
