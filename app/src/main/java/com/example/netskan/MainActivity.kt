@@ -127,22 +127,6 @@ fun MainScreen(viewModel: ScannerViewModel = viewModel()) {
                                 )
                             }
                         },
-                        actions = {
-                            if (!isScanning) {
-                                Button(
-                                    onClick = { viewModel.startScan() },
-                                    colors = ButtonDefaults.buttonColors(
-                                        containerColor = MaterialTheme.colorScheme.primary,
-                                        contentColor = MaterialTheme.colorScheme.onPrimary
-                                    ),
-                                    modifier = Modifier.padding(end = 8.dp)
-                                ) {
-                                    Icon(Icons.Default.Search, contentDescription = null, modifier = Modifier.size(18.dp))
-                                    Spacer(modifier = Modifier.width(8.dp))
-                                    Text("SCAN", fontWeight = FontWeight.Bold)
-                                }
-                            }
-                        },
                         colors = TopAppBarDefaults.topAppBarColors(
                             containerColor = MaterialTheme.colorScheme.background,
                             titleContentColor = MaterialTheme.colorScheme.primary,
@@ -222,8 +206,8 @@ fun MainScreen(viewModel: ScannerViewModel = viewModel()) {
                             }
                         }
                         Spacer(modifier = Modifier.weight(1f))
-                        IconButton(onClick = { viewModel.refreshNetworkInfo() }) {
-                            Icon(Icons.Default.Refresh, contentDescription = "Refresh Network Info", modifier = Modifier.size(20.dp))
+                        IconButton(onClick = { viewModel.startScan() }) {
+                            Icon(Icons.Default.Refresh, contentDescription = "Refresh Scan", modifier = Modifier.size(20.dp))
                         }
                     }
                 }
