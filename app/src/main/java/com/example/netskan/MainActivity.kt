@@ -4,7 +4,6 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -90,13 +89,10 @@ fun MainScreen(viewModel: ScannerViewModel = viewModel()) {
     val hosts by viewModel.hosts.collectAsState()
     val isScanning by viewModel.isScanning.collectAsState()
     val scanProgress by viewModel.scanProgress.collectAsState()
+    val networkInfo by viewModel.networkInfo.collectAsState()
     var selectedHostIp by remember { mutableStateOf<String?>(null) }
     
     val selectedHost = hosts.find { it.ip == selectedHostIp }
-
-    LaunchedEffect(Unit) {
-        viewModel.startScan()
-    }
 
     // Handle back press if a host is selected
     androidx.activity.compose.BackHandler(enabled = selectedHostIp != null) {
@@ -133,8 +129,17 @@ fun MainScreen(viewModel: ScannerViewModel = viewModel()) {
                         },
                         actions = {
                             if (!isScanning) {
-                                IconButton(onClick = { viewModel.startScan() }) {
-                                    Icon(Icons.Default.Refresh, contentDescription = "Scan")
+                                Button(
+                                    onClick = { viewModel.startScan() },
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = MaterialTheme.colorScheme.primary,
+                                        contentColor = MaterialTheme.colorScheme.onPrimary
+                                    ),
+                                    modifier = Modifier.padding(end = 8.dp)
+                                ) {
+                                    Icon(Icons.Default.Search, contentDescription = null, modifier = Modifier.size(18.dp))
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                    Text("SCAN", fontWeight = FontWeight.Bold)
                                 }
                             }
                         },
@@ -176,7 +181,7 @@ fun MainScreen(viewModel: ScannerViewModel = viewModel()) {
                 }
             }
         ) { innerPadding ->
-            Box(modifier = Modifier
+            Column(modifier = Modifier
                 .padding(innerPadding)
                 .fillMaxSize()
                 .background(
@@ -185,6 +190,44 @@ fun MainScreen(viewModel: ScannerViewModel = viewModel()) {
                     )
                 )
             ) {
+                // Network Info Bar
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            Icons.Default.Wifi,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(20.dp)
+                        )
+                        Spacer(modifier = Modifier.width(12.dp))
+                        Column {
+                            Text(
+                                text = networkInfo?.ssid ?: "No Active Network",
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            networkInfo?.subnet?.let {
+                                Text(
+                                    text = "Target Subnet: $it.0/24",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                            }
+                        }
+                        Spacer(modifier = Modifier.weight(1f))
+                        IconButton(onClick = { viewModel.refreshNetworkInfo() }) {
+                            Icon(Icons.Default.Refresh, contentDescription = "Refresh Network Info", modifier = Modifier.size(20.dp))
+                        }
+                    }
+                }
+
                 if (hosts.isEmpty() && !isScanning) {
                     Column(
                         modifier = Modifier.fillMaxSize(),
@@ -214,12 +257,7 @@ fun MainScreen(viewModel: ScannerViewModel = viewModel()) {
                             verticalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
                             items(hosts, key = { it.ip }) { host ->
-                                AnimatedVisibility(
-                                    visible = true,
-                                    enter = androidx.compose.animation.fadeIn() + androidx.compose.animation.expandVertically()
-                                ) {
-                                    HostItem(host = host, onClick = { selectedHostIp = host.ip })
-                                }
+                                HostItem(host = host, onClick = { selectedHostIp = host.ip })
                             }
                         }
                     }

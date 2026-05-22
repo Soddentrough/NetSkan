@@ -24,7 +24,20 @@ class ScannerViewModel(application: Application) : AndroidViewModel(application)
     private val _scanProgress = MutableStateFlow(0f)
     val scanProgress: StateFlow<Float> = _scanProgress.asStateFlow()
 
+    private val _networkInfo = MutableStateFlow<NetworkInfo?>(null)
+    val networkInfo: StateFlow<NetworkInfo?> = _networkInfo.asStateFlow()
+
     private var scanJob: Job? = null
+
+    init {
+        refreshNetworkInfo()
+    }
+
+    fun refreshNetworkInfo() {
+        viewModelScope.launch {
+            _networkInfo.value = repository.getNetworkInfo()
+        }
+    }
 
     fun startScan() {
         if (_isScanning.value) return
@@ -33,6 +46,10 @@ class ScannerViewModel(application: Application) : AndroidViewModel(application)
         scanJob = viewModelScope.launch {
             _isScanning.value = true
             _scanProgress.value = 0f
+            
+            // Ensure network info is fresh
+            val info = repository.getNetworkInfo()
+            _networkInfo.value = info
 
             // Background discovery
             launch { 
@@ -43,9 +60,8 @@ class ScannerViewModel(application: Application) : AndroidViewModel(application)
             }
             
             // Subnet Scan
-            val localIp = repository.getLocalIp()
-            if (localIp != null) {
-                val subnet = localIp.substringBeforeLast(".")
+            val subnet = info.subnet
+            if (subnet != null) {
                 repository.scanSubnet(subnet) { progress ->
                     _scanProgress.value = progress
                 }

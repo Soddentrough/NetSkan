@@ -10,7 +10,30 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.flow
 import java.net.*
 
+import android.net.wifi.WifiManager
+
+class NetworkInfo(
+    val ssid: String?,
+    val subnet: String?,
+    val localIp: String?
+)
+
 class NetworkScannerRepository(private val context: Context) {
+
+    suspend fun getNetworkInfo(): NetworkInfo = withContext(Dispatchers.IO) {
+        val localIp = getLocalIp()
+        val subnet = localIp?.substringBeforeLast(".")
+        
+        var ssid: String? = null
+        val wifiManager = context.applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager
+        @Suppress("DEPRECATION")
+        val connectionInfo = wifiManager.connectionInfo
+        if (connectionInfo.ssid != "<unknown ssid>") {
+            ssid = connectionInfo.ssid.removeSurrounding("\"")
+        }
+        
+        NetworkInfo(ssid, subnet, localIp)
+    }
 
     private val _discoveredHost = MutableSharedFlow<Host>(extraBufferCapacity = 100)
     val discoveredHost: Flow<Host> = _discoveredHost
