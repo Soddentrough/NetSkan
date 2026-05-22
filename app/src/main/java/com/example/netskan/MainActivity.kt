@@ -237,8 +237,18 @@ fun MainScreen(viewModel: ScannerViewModel = viewModel()) {
                         Icon(Icons.Default.WifiOff, contentDescription = null, modifier = Modifier.size(64.dp), tint = MaterialTheme.colorScheme.outline)
                         Spacer(modifier = Modifier.height(16.dp))
                         Text("No hosts found.", style = MaterialTheme.typography.bodyLarge)
-                        TextButton(onClick = { viewModel.startScan() }) {
-                            Text("Start Discovery")
+                        Spacer(modifier = Modifier.height(16.dp))
+                        Button(
+                            onClick = { viewModel.startScan() },
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = MaterialTheme.colorScheme.primary,
+                                contentColor = MaterialTheme.colorScheme.onPrimary
+                            ),
+                            modifier = Modifier.padding(horizontal = 32.dp)
+                        ) {
+                            Icon(Icons.Default.Search, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text("SCAN", fontWeight = FontWeight.Bold)
                         }
                     }
                 } else {
