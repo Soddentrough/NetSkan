@@ -19,20 +19,26 @@ private val DarkColorScheme = darkColorScheme(
     onBackground = TextLight,
     onSurface = TextLight,
     surfaceVariant = Color(0xFF233554),
-    onSurfaceVariant = TextDim
+    onSurfaceVariant = TextDim,
+    secondaryContainer = Color(0xFF1B3252),
+    onSecondaryContainer = TextLight
 )
 
 private val LightColorScheme = lightColorScheme(
     primary = LightPrimary,
     secondary = LightSecondary,
     tertiary = LightTertiary,
-    background = Color.White,
-    surface = Color(0xFFF5F5F5),
+    background = Color(0xFFF4F6F9),
+    surface = Color(0xFFFFFFFF),
     onPrimary = Color.White,
     onSecondary = Color.White,
     onTertiary = Color.White,
-    onBackground = Color.Black,
-    onSurface = Color.Black
+    onBackground = Color(0xFF1A1C1E),
+    onSurface = Color(0xFF1A1C1E),
+    surfaceVariant = Color(0xFFE2E7EE),
+    onSurfaceVariant = Color(0xFF43474E),
+    secondaryContainer = Color(0xFFEDE7F6),
+    onSecondaryContainer = Color(0xFF311B92)
 )
 
 @Composable
